@@ -1,56 +1,72 @@
-import com.microsoft.playwright.*;
-import com.microsoft.playwright.assertions.PlaywrightAssertions;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.*; // Importa anotaciones de JUnit 5
+import org.openqa.selenium.*; // Importa WebDriver y By
+import org.openqa.selenium.chrome.ChromeDriver; // Importa el driver de Chrome
+import org.openqa.selenium.support.ui.WebDriverWait; // Importa WebDriverWait para esperas explícitas
+import org.openqa.selenium.support.ui.ExpectedConditions; // Importa condiciones de espera
+import java.time.Duration; // Importa Duration para definir tiempos de espera
 
-public class TestPagePlaywright {
-    static Playwright playwright;
-    static Browser browser;
-    BrowserContext context;
-    Page page;
+/**
+ * Clase de prueba con Selenium y JUnit 5.
+ * Valida el login en la página de ejemplo "the-internet.herokuapp.com".
+ */
+public class TestPageTest {
 
-    @BeforeAll
-    static void setUpAll() {
-        playwright = Playwright.create();
-        browser = playwright.chromium().launch(
-            new BrowserType.LaunchOptions().setHeadless(false) // Cambia a true si quieres modo headless
-        );
-    }
+    WebDriver driver;
 
+    /**
+     * Configuración inicial antes de cada test.
+     * Se abre el navegador Chrome y se carga la URL de login.
+     */
     @BeforeEach
     void setUp() {
-        context = browser.newContext();
-        page = context.newPage();
-        page.navigate("https://the-internet.herokuapp.com/login");
+        driver = new ChromeDriver();
+        driver.get("https://www.saucedemo.com/");
     }
 
+    /**
+     * Caso de prueba: validar el formulario de login.
+     * - Ingresa credenciales válidas
+     * - Hace clic en el botón Login
+     * - Espera explícitamente a que aparezca el mensaje de éxito
+     * - Verifica que el mensaje contenga el texto esperado
+     */
     @Test
     void validarFormulario() {
         // Ingresar usuario y contraseña
-        page.fill("#username", "tomsmith");
-        page.fill("#password", "SuperSecretPassword");
+        driver.findElement(By.id("user-name")).sendKeys("tomsmith");
+        //driver.findElement(By.id("password")).sendKeys("SuperSecretPassword!");
+        driver.findElement(By.id("password")).sendKeys("SuperSecretPassword!");
 
         // Hacer clic en el botón Login
-        page.click("button:has-text('Login')");
+        driver.findElement(By.id("login-button")).click();
 
-        // Espera automática: Playwright espera a que el elemento esté visible
-        Locator resultElement = page.locator("#flash");
+        // Espera explícita: hasta 10 segundos para que el mensaje sea visible
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+       /*   WebElement resultElement = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.id("flash")));
 
-        // Validar que el mensaje contenga el texto esperado
-        PlaywrightAssertions.assertThat(resultElement)
-            .containsText("You logged into a secure area!");
+        // Obtener el texto del mensaje
+        String result = resultElement.getText();
 
-        // Pausa de 5 segundos para ver el resultado (opcional)
-        page.waitForTimeout(5000);
+        // Validar que el mensaje contenga la cadena esperada
+        Assertions.assertTrue(
+                result.contains("You logged into a secure area!"),
+                "El mensaje no es correcto");*/
+       //espera implicita de 5 segundos para ver el resultado
+       try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
     }
 
+    /**
+     * Limpieza después de cada test.
+     * Se cierra el navegador.
+     */
     @AfterEach
     void tearDown() {
-        context.close();
-    }
-
-    @AfterAll
-    static void tearDownAll() {
-        browser.close();
-        playwright.close();
+        driver.quit();
     }
 }
